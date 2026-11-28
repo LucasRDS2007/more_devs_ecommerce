@@ -9,6 +9,7 @@ environment:
 dependencies:
   animated_snack_bar: ^0.4.0
   carousel_slider: ^5.1.2
+  cloud_firestore: ^7.2.0
   dio: ^5.11.1
   easy_debounce: ^2.0.3
   firebase_analytics: ^13.0.1
