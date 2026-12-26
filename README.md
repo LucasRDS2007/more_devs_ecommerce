@@ -1,160 +1,145 @@
-# 🛒 More Devs E-commerce
+<div align="center">
+  <img src="assets/images/cadeado.png" alt="Ícone do More Devs E-commerce" width="120">
 
-Aplicativo de e-commerce desenvolvido em **Flutter** e **Dart**, criado como projeto de estudo durante o curso **+DEVS2BLU**.
+  # More Devs E-commerce
 
-O projeto acompanha a evolução dos conhecimentos em desenvolvimento mobile, colocando em prática conceitos de arquitetura, gerenciamento de estado, componentização, navegação e organização de código.
+  Aplicativo de e-commerce em Flutter, integrado a uma API REST e ao Firebase.
 
-> **Status:** em desenvolvimento. Atualmente, a aplicação utiliza **dados mockados localmente**, sem integração com API, banco de dados ou autenticação real de usuários.
+  ![Flutter](https://img.shields.io/badge/Flutter-3.44%2B-02569B?logo=flutter&logoColor=white)
+  ![Dart](https://img.shields.io/badge/Dart-3.12%2B-0175C2?logo=dart&logoColor=white)
+  ![Firebase](https://img.shields.io/badge/Firebase-Analytics%20%7C%20Remote%20Config%20%7C%20Firestore-DD2C00?logo=firebase&logoColor=white)
+</div>
 
-## 📱 Sobre o projeto
+## Sobre o projeto
 
-O More Devs E-commerce começou como uma aplicação simples e vem evoluindo gradualmente para uma estrutura de e-commerce mais completa.
+O More Devs E-commerce é um projeto de estudo criado durante o curso **+DEVS2BLU**. Ele começou com dados mockados e hoje tem cadastro, login, produtos e carrinho integrados a uma API, categorias no Cloud Firestore e comportamento configurável pelo Firebase Remote Config.
 
-Atualmente, a aplicação possui:
+> **Status:** em desenvolvimento. A recuperação de senha e a confirmação do pedido ainda são apenas visuais.
 
-* Login e cadastro de usuários *(apenas fluxo visual, sem autenticação real)*
-* Recuperação de senha *(apenas fluxo visual)*
-* Página inicial
-* Exibição de produtos
-* Categorias de produtos
-* Listagem de produtos por categoria
-* Carrosséis
-* Componentização de widgets
-* Gerenciamento de estado
-* Sistema de rotas centralizado
-* Tratamento de exceções
-* Sistema de SnackBars customizado
-* Skeleton loading
-* Tema e estilos compartilhados
-* Ícone personalizado do aplicativo
-* Splash Screen personalizada
+## Funcionalidades
 
-Os produtos, categorias, carrosséis e demais informações utilizadas pela aplicação são atualmente **mockados**. A integração com uma API e a implementação de autenticação e persistência de usuários fazem parte da evolução futura do projeto.
+| Funcionalidade | Situação | Origem dos dados |
+| --- | --- | --- |
+| Cadastro com validação de senha | Integrado | API |
+| Login com token de acesso | Integrado | API |
+| Produtos e produtos por categoria | Integrado | API |
+| Carrinho: adicionar, alterar quantidade e remover | Integrado | API |
+| Categorias | Integrado | Cloud Firestore |
+| Mensagem de boas-vindas, exibição do carrinho e bloqueio por IP | Integrado | Remote Config |
+| Registro de telas e eventos | Integrado | Firebase Analytics |
+| Busca por nome e filtro por marca | Pronto | Local, sobre os produtos da categoria |
+| Carrossel da página inicial | Mockado | `home_data.dart` |
+| Resumo do pedido | Parcial | O botão "Confirmar Pedido" ainda não envia o pedido |
+| Recuperação de senha | Apenas visual | Nenhuma |
+| "Lembrar-me" no login | Apenas visual | A sessão não é salva ao fechar o app |
 
-## 🛠️ Tecnologias e bibliotecas
+## Como executar
 
-### Base
+### Pré-requisitos
 
-* **Flutter**
-* **Dart**
+- Flutter 3.44 ou superior (Dart 3.12.2 ou superior)
+- Um dispositivo ou emulador Android ou iOS. O Firebase não está configurado para web e desktop
+- Conexão com a internet
 
-### Pacotes
+### Passo a passo
 
-* `provider` — gerenciamento de estado
-* `carousel_slider` — carrosséis
-* `smooth_page_indicator` — indicadores de páginas
-* `skeletonizer` — estados de carregamento
-* `animated_snack_bar` — feedback visual através de SnackBars
-* `intl` — formatação e internacionalização
+```bash
+git clone https://github.com/LucasRDS2007/more_devs_ecommerce.git
+cd more_devs_ecommerce
+flutter pub get
+flutter run
+```
 
-### Ferramentas de interface
+O login exige uma conta, que pode ser criada na tela de cadastro do próprio app.
 
-* `flutter_launcher_icons` — geração do ícone do aplicativo
-* `flutter_native_splash` — configuração da tela de abertura
+### Usando o seu próprio Firebase
 
-## 🏗️ Arquitetura
+O repositório já aponta para o projeto Firebase original. Para usar outro:
 
-O projeto utiliza uma organização baseada em **features**, mantendo cada funcionalidade agrupada em seu próprio módulo.
+1. Instale a [FlutterFire CLI](https://firebase.google.com/docs/flutter/setup) e execute `flutterfire configure`. O comando recria o `lib/firebase_options.dart` e o `google-services.json`.
 
-Recursos utilizados por diferentes partes da aplicação ficam centralizados em `shared`.
+2. No Remote Config, crie os parâmetros abaixo. Sem eles, o app usa os valores padrão.
 
-Estrutura atual:
+   | Parâmetro | Tipo | Padrão | Efeito |
+   | --- | --- | --- | --- |
+   | `cart_enabled` | Booleano | `false` | Mostra ou esconde o botão do carrinho |
+   | `welcome_message` | Texto | `Seja bem-vindo,` | Saudação exibida antes do nome do usuário |
+   | `black_list` | JSON | `{"blocked_ips": []}` | IPs que abrem a tela de bloqueio |
+
+3. No Firestore, crie a coleção `categories`. Cada documento tem os campos `name` e `imageUrl`, e o ID dele precisa ser igual ao `categoryId` dos produtos na API.
+
+## Integração com a API
+
+O endereço base fica em `lib/shared/network/http_client.dart`.
+
+| Método | Rota | Ação |
+| --- | --- | --- |
+| `POST` | `/auth/register` | Cria uma conta |
+| `POST` | `/auth/login` | Autentica e devolve o token |
+| `GET` | `/products` | Lista produtos, com `categoryId` e `sort` opcionais |
+| `GET` | `/cart` | Busca o carrinho |
+| `POST` | `/cart/items` | Adiciona um item |
+| `PATCH` | `/cart/items/{productId}` | Altera a quantidade |
+| `DELETE` | `/cart/items/{productId}` | Remove um item |
+
+As rotas do carrinho exigem o token, enviado como `Authorization: Bearer <token>`.
+
+## Firebase
+
+- **Analytics:** o `AnalyticsMixin` registra a abertura das telas que o utilizam. Também há eventos de login, cadastro, busca e botões como `add_to_cart`, `begin_checkout` e `purchase`.
+- **Remote Config:** é carregado antes da primeira tela. Se a busca falhar, valem os últimos valores ativados ou os padrões.
+- **Bloqueio por IP:** ao abrir, o app compara o IP do dispositivo na rede Wi-Fi com a `black_list`. Esse é o IP local, e não o IP público da conexão, então o recurso é um exercício e não uma medida de segurança.
+- **Firestore:** o acesso passa pela interface `IFirestoreService`, com criação e leitura genéricas.
+
+## Arquitetura
+
+O código é organizado por funcionalidade, e o que é comum fica em `shared`.
 
 ```text
 lib/
 ├── features/
-│   ├── home/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   ├── pages/
-│   │   └── widgets/
-│   │
-│   ├── login/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   └── pages/
-│   │
-│   ├── recover/
-│   │   ├── controllers/
-│   │   └── pages/
-│   │
-│   └── signup/
-│       ├── controllers/
-│       └── pages/
-│
+│   ├── block/        # Tela de rede bloqueada
+│   ├── cart/         # Carrinho e resumo do pedido
+│   ├── home/         # Página inicial, categorias e produtos
+│   ├── login/        # Autenticação
+│   ├── recover/      # Recuperação de senha
+│   └── signup/       # Cadastro
 ├── shared/
-│   ├── exceptions/
-│   ├── widgets/
-│   ├── app_border.dart
-│   ├── app_colors.dart
-│   ├── app_snack_bar.dart
-│   ├── app_text_style.dart
-│   ├── enums.dart
-│   ├── mocks.dart
-│   └── utils.dart
-│
+│   ├── network/      # Cliente HTTP e exceções
+│   ├── services/     # Analytics, Firestore e Remote Config
+│   ├── widgets/      # Componentes reutilizáveis
+│   └── ...           # Cores, estilos, modais, SnackBars e utilitários
+├── firebase_options.dart
+├── initializer.dart  # Define a rota inicial (login ou bloqueio)
 ├── main.dart
 └── routes.dart
 ```
 
-### Features
+As telas observam controllers baseados em `ChangeNotifier`, fornecidos com `provider`. Os controllers chamam os serviços, que acessam a API ou o Firebase e convertem as falhas em mensagens para o usuário.
 
-#### `home`
+## Principais pacotes
 
-Responsável pela área principal do e-commerce, incluindo produtos, categorias, carrosséis e listagem de produtos por categoria.
+| Pacote | Uso |
+| --- | --- |
+| `provider` | Gerenciamento de estado |
+| `dio` | Requisições HTTP |
+| `firebase_core`, `firebase_analytics`, `firebase_remote_config`, `cloud_firestore` | Serviços do Firebase |
+| `skeletonizer` | Estados de carregamento |
+| `carousel_slider`, `smooth_page_indicator` | Carrossel e indicadores |
+| `animated_snack_bar` | Mensagens de retorno |
+| `easy_debounce` | Atraso no registro de buscas no Analytics |
+| `network_info_plus` | Leitura do IP na rede Wi-Fi |
+| `wakelock_plus` | Mantém a tela ligada com o app aberto |
+| `intl` | Formatação |
 
-#### `login`
+## Próximos passos
 
-Responsável pelo fluxo de login e sua interface.
+- [ ] Enviar o pedido ao confirmar a compra
+- [ ] Integrar a recuperação de senha
+- [ ] Salvar a sessão e fazer o "Lembrar-me" funcionar
+- [ ] Trocar o carrossel mockado por dados remotos
+- [ ] Adicionar testes automatizados
 
-#### `signup`
+## Autores
 
-Responsável pelo fluxo de cadastro de usuários.
-
-#### `recover`
-
-Responsável pelo fluxo de recuperação de acesso.
-
-### `shared`
-
-Concentra elementos reutilizáveis entre diferentes funcionalidades, como widgets, exceções, estilos, cores, enums, mocks e funções utilitárias.
-
-## 🧭 Navegação
-
-As rotas da aplicação são centralizadas em `routes.dart`, organizando a navegação entre as principais funcionalidades:
-
-* Login
-* Cadastro
-* Recuperação de senha
-* Home
-* Produtos por categoria
-
-## 🎯 Objetivos do projeto
-
-O principal objetivo é utilizar o desenvolvimento de uma aplicação real como ferramenta de aprendizado.
-
-Entre os objetivos:
-
-* Aprimorar conhecimentos em Flutter e Dart
-* Praticar gerenciamento de estado
-* Aplicar arquitetura baseada em features
-* Desenvolver componentes reutilizáveis
-* Trabalhar com navegação entre telas
-* Praticar separação de responsabilidades
-* Implementar tratamento de erros e exceções
-* Trabalhar com estados de carregamento
-* Experimentar diferentes bibliotecas do ecossistema Flutter
-* Evoluir gradualmente a aplicação
-* Futuramente integrar uma API e substituir os dados mockados por dados reais
-
-## 📚 Aprendizado contínuo
-
-O projeto está em constante evolução.
-
-Novas funcionalidades, melhorias de arquitetura e novas tecnologias serão incorporadas conforme novos conceitos forem estudados.
-
-A ideia é que o código acompanhe essa evolução, servindo não apenas como uma aplicação de e-commerce, mas também como um registro prático do aprendizado em Flutter.
-
-## 👨‍💻 +DEVS2BLU
-
-Projeto desenvolvido para estudos e evolução contínua no desenvolvimento com Flutter durante o curso **+DEVS2BLU**.
+Desenvolvido por [Lucas Ramos dos Santos](https://github.com/LucasRDS2007), com contribuições de [vitor-dms](https://github.com/vitor-dms), durante o curso **+DEVS2BLU**.
